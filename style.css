@@ -237,3 +237,41 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24
   .wrow { grid-template-columns: 96px 1fr 64px; font-size: .85rem; }
   .node { padding: 8px 10px; font-size: .9rem; }
 }
+
+/* ===== Level Up page ===== */
+.chips button.picked { background: var(--accent); color: #fff; }
+.lv-fields { margin: 12px 0; }
+.lv-row {
+  display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: center;
+  padding: 6px 0; border-bottom: 1px dashed var(--line);
+}
+.lv-row select { width: 100%; }
+.lv-num { text-align: right; }
+.lv-row .ok, .je input.ok { border-color: var(--good); background: #e3f7ea; }
+.lv-row .no { border-color: var(--bad); background: #fde8e6; }
+select.ok { border-color: var(--good); background: #e3f7ea; }
+select.no { border-color: var(--bad); background: #fde8e6; }
+.lv-mcq { border: 1px solid var(--line); border-radius: 14px; margin: 10px 0; padding: 8px 14px; }
+.lv-mcq legend { font-weight: 700; padding: 0 6px; }
+.lv-mcq label { display: block; padding: 3px 0; cursor: pointer; }
+.lv-mcq input { width: auto; margin-right: 6px; }
+.lv-mcq.ok { border-color: var(--good); }
+.lv-mcq.no { border-color: var(--bad); }
+.je { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin: 12px 0; overflow-x: auto; }
+.je-title { font-weight: 700; margin-bottom: 4px; }
+.je td { padding: 4px; }
+.je td:first-child { min-width: 190px; }
+.je input { min-width: 90px; }
+.je tr.ok td { background: #e3f7ea; }
+.je tr.no td { background: #fde8e6; }
+.solution { background: var(--soft, #ffe3f0); border-left: 5px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
+.solution ol { margin: 6px 0 0; padding-left: 20px; }
+.solution li { margin: 4px 0; }
+@media (max-width: 520px) {
+  .lv-row { grid-template-columns: 1fr; gap: 4px; }
+}
+.feedback.good { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.problem { border: 2px solid var(--accent); }
+.problem h2 { margin-top: 0; }

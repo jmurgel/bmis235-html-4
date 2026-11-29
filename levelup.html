@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jordan Murgel">
+  <title>The Pink Ledger · Level Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Level Up 💎</h1>
+    <p>Ready to go deeper? Exam-style problems for ACCT 260, chapters 5 to 12. Hit "New numbers" to practice the same problem again and again.</p>
+  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="see.html">See</a>
+    <a href="equation.html">Equation</a>
+    <a href="statements.html">Statements</a>
+    <a href="story.html">Story</a>
+    <a href="practice.html">Practice</a>
+    <a href="levelup.html" class="active">Level Up</a>
+  </nav>
+
+  <main>
+    <div class="card">
+      <strong>Choose a chapter</strong>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="blurb"></p>
+      <p class="hint">💡 Type numbers without worrying about $ signs or commas. For journal entries, pick an account on each line
+        and put its amount in the Debit OR Credit box. The order of the lines doesn't matter.</p>
+    </div>
+    <div id="problems"></div>
+  </main>
+
+  <footer>BMIS 235 · The Pink Ledger 🎀 Made by Jordan Murgel</footer>
+
+  <script src="levelup.js"></script>
+  <script>
+    const el = id => document.getElementById(id);
+    const escHTML = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    // "$1,250.50" → 1250.5, "(500)" → -500, "12%" → 12. Blank → null.
+    function parse(text) {
+      let t = String(text).trim();
+      if (t === "") return null;
+      let neg = false;
+      if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+      t = t.replace(/[$,%\s]/g, "").replace(/[−–]/g, "-");
+      const n = Number(t);
+      if (Number.isNaN(n)) return NaN;
+      return neg ? -n : n;
+    }
+    const close = (a, b, tol) => a !== null && !Number.isNaN(a) && Math.abs(a - b) <= tol + 1e-9;
+    const acctName = a => Array.isArray(a) ? a[0] : a;
+    const acctMatches = (a, chosen) => (Array.isArray(a) ? a : [a]).includes(chosen);
+
+    /* ---------- draw one field ---------- */
+    function fieldHTML(f, key) {
+      if (f.type === "num") return `<div class="lv-row"><label for="${key}">${f.label}</label>
+        <input id="${key}" class="lv-num" inputmode="decimal" autocomplete="off"></div>`;
+      if (f.type === "select") return `<div class="lv-row"><label for="${key}">${f.label}</label>
+        <select id="${key}"><option value="">Choose…</option>${f.options.map(o => `<option>${escHTML(o)}</option>`).join("")}</select></div>`;
+      if (f.type === "mcq") return `<fieldset class="lv-mcq" id="${key}"><legend>${f.question}</legend>
+        ${f.options.map((o, i) => `<label><input type="radio" name="${key}" value="${i}"> ${o}</label>`).join("")}
+        <p class="feedback" id="${key}-fb"></p></fieldset>`;
+      if (f.type === "je") {
+        const accounts = [...new Set([...f.lines.flatMap(l => Array.isArray(l[0]) ? l[0] : [l[0]]), ...f.extra])].sort();
+        const opts = `<option value="">Account…</option>${accounts.map(a => `<option>${escHTML(a)}</option>`).join("")}`;
+        return `<div class="je" id="${key}"><div class="je-title">${f.label}</div>
+          <table><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>
+          ${f.lines.map((_, i) => `<tr id="${key}-r${i}"><td><select>${opts}</select></td>
+            <td><input class="lv-num" inputmode="decimal" aria-label="Debit"></td>
+            <td><input class="lv-num" inputmode="decimal" aria-label="Credit"></td></tr>`).join("")}
+          </tbody></table></div>`;
+      }
+    }
+
+    /* ---------- check one field; returns true or false and marks it ---------- */
+    function checkField(f, key) {
+      const mark = (node, ok) => { node.classList.toggle("ok", ok); node.classList.toggle("no", !ok); };
+      if (f.type === "num") {
+        const input = el(key), ok = close(parse(input.value), f.answer, f.tol);
+        mark(input, ok); return ok;
+      }
+      if (f.type === "select") {
+        const s = el(key), ok = s.value === f.answer; mark(s, ok); return ok;
+      }
+      if (f.type === "mcq") {
+        const chosen = document.querySelector(`input[name="${key}"]:checked`);
+        const ok = chosen && Number(chosen.value) === f.answer;
+        const fb = el(key + "-fb");
+        fb.className = "feedback " + (ok ? "good" : "bad");
+        fb.textContent = chosen ? (ok ? "✔ Yes, queen! " : "✘ Not quite. ") + f.why : "Pick an answer first.";
+        mark(el(key), !!ok); return !!ok;
+      }
+      if (f.type === "je") {
+        // Each typed line must match a different correct line (any order).
+        const used = new Set(); let allOk = true;
+        f.lines.forEach((_, i) => {
+          const row = el(`${key}-r${i}`);
+          const acct = row.querySelector("select").value;
+          const [drIn, crIn] = row.querySelectorAll("input");
+          const dr = parse(drIn.value) ?? 0, cr = parse(crIn.value) ?? 0;
+          const hit = f.lines.findIndex((l, j) => !used.has(j) && acctMatches(l[0], acct) &&
+            close(dr, l[1], f.tol) && close(cr, l[2], f.tol));
+          if (hit >= 0) used.add(hit);
+          mark(row, hit >= 0);
+          if (hit < 0) allOk = false;
+        });
+        return allOk;
+      }
+    }
+
+    function showAnswers(fields, key) {
+      fields.forEach((f, i) => {
+        const k = `${key}-${i}`;
+        if (f.type === "num") el(k).value = f.answer;
+        if (f.type === "select") el(k).value = f.answer;
+        if (f.type === "mcq") document.querySelector(`input[name="${k}"][value="${f.answer}"]`).checked = true;
+        if (f.type === "je") f.lines.forEach((l, j) => {
+          const row = el(`${k}-r${j}`);
+          row.querySelector("select").value = acctName(l[0]);
+          const [d, c] = row.querySelectorAll("input");
+          d.value = l[1] ? l[1] : ""; c.value = l[2] ? l[2] : "";
+        });
+        checkField(f, k);
+      });
+    }
+
+    /* ---------- draw one problem card ---------- */
+    function renderProblem(p, key) {
+      const data = p.gen();
+      const card = el(key);
+      card.innerHTML = `
+        <h3>${p.title}</h3>
+        ${data.text}
+        <div class="lv-fields">${data.fields.map((f, i) => fieldHTML(f, `${key}-${i}`)).join("")}</div>
+        <button data-act="check">Check my answers</button>
+        ${data.steps.length ? '<button class="secondary" data-act="solve">Show solution</button>' : ""}
+        ${p.fixed ? "" : '<button class="secondary" data-act="new">🔄 New numbers</button>'}
+        <p class="feedback" data-out></p>
+        <div class="solution" data-sol hidden><strong>Step by step</strong><ol>${data.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>`;
+      const out = card.querySelector("[data-out]");
+      card.querySelector('[data-act="check"]').onclick = () => {
+        const results = data.fields.map((f, i) => checkField(f, `${key}-${i}`));
+        const right = results.filter(Boolean).length;
+        out.className = "feedback " + (right === results.length ? "good" : "bad");
+        out.textContent = right === results.length
+          ? "💖 All correct! You're ready for the exam on this one."
+          : `${right} of ${results.length} correct. Fix the red ones${data.steps.length ? ", or peek at the solution" : ""}.`;
+      };
+      const solve = card.querySelector('[data-act="solve"]');
+      if (solve) solve.onclick = () => {
+        card.querySelector("[data-sol]").hidden = false;
+        showAnswers(data.fields, key);
+        out.className = "feedback";
+        out.textContent = "Answers filled in. Read the steps, then hit New numbers and try it yourself!";
+      };
+      const again = card.querySelector('[data-act="new"]');
+      if (again) again.onclick = () => renderProblem(p, key);
+    }
+
+    function showChapter(i) {
+      const ch = chapters[i];
+      history.replaceState(null, "", "#" + ch.id);
+      [...el("chips").children].forEach((b, j) => b.classList.toggle("picked", j === i));
+      el("blurb").textContent = ch.blurb;
+      el("problems").innerHTML = ch.problems.map((_, j) => `<div class="card" id="p-${ch.id}-${j}"></div>`).join("");
+      ch.problems.forEach((p, j) => renderProblem(p, `p-${ch.id}-${j}`));
+    }
+
+    chapters.forEach((ch, i) => {
+      const b = document.createElement("button");
+      b.className = "secondary";
+      b.textContent = ch.name;
+      b.onclick = () => showChapter(i);
+      el("chips").appendChild(b);
+    });
+    const start = chapters.findIndex(c => "#" + c.id === location.hash);
+    showChapter(start >= 0 ? start : 0);
+  </script>
+</body>
+</html>
