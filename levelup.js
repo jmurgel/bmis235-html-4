@@ -1,5 +1,5 @@
 /* =====================================================================
-   Level Up 💎: deeper practice for ACCT 260, chapters 5 to 12.
+   Level Up 💎: deeper practice for ACCT 260, chapters 1 to 12.
    Each problem's gen() makes fresh numbers and returns:
      text   : the problem, as HTML
      fields : what the student fills in (num, select, mcq or je)
@@ -34,6 +34,305 @@ const J = (label, lines, extra = [], tol = 0.5) => ({ type: "je", label, lines, 
    THE PROBLEM BANK
    ===================================================================== */
 const chapters = [
+
+/* ------------------------------ Chapter 1 ------------------------------ */
+{ id: "ch1", name: "Ch 1 · The basics", blurb: "The expanded accounting equation, the three statements, and who uses them.",
+  problems: [
+  { title: "Net income, retained earnings & the balance sheet 🧮", gen() {
+      const rev = ri(40, 120) * 1000, exp = Math.round(rev * ri(45, 80) / 100 / 1000) * 1000, ni = rev - exp;
+      const begRE = ri(5, 60) * 1000, div = Math.round(ni * ri(10, 50) / 100 / 1000) * 1000, endRE = begRE + ni - div;
+      const cs = ri(20, 80) * 1000, liab = ri(15, 90) * 1000, assets = liab + cs + endRE;
+      return {
+        text: `<p>For the year, Honey Hair Studio earned revenue of ${$(rev)} and had expenses of ${$(exp)}. It declared dividends of ${$(div)}.
+          Retained earnings was ${$(begRE)} at the start of the year. At year-end it has liabilities of ${$(liab)} and common stock of ${$(cs)}.</p>`,
+        fields: [
+          N("Net income", ni), N("Ending retained earnings", endRE),
+          N("Total stockholders' equity", cs + endRE), N("Total assets", assets),
+          S("The income statement covers…", ["A point in time", "A period of time"], "A period of time"),
+          S("The balance sheet shows…", ["A point in time", "A period of time"], "A point in time")
+        ],
+        steps: [
+          `Net income = Revenue − Expenses = ${$(rev)} − ${$(exp)} = <strong>${$(ni)}</strong> (income statement).`,
+          `Ending RE = Beginning RE + Net income − Dividends = ${$(begRE)} + ${$(ni)} − ${$(div)} = <strong>${$(endRE)}</strong> (statement of retained earnings).`,
+          `Stockholders' equity = Common stock + Retained earnings = ${$(cs)} + ${$(endRE)} = <strong>${$(cs + endRE)}</strong>`,
+          `Assets = Liabilities + Stockholders' equity = ${$(liab)} + ${$(cs + endRE)} = <strong>${$(assets)}</strong> (balance sheet).`,
+          "The income statement and statement of retained earnings cover a PERIOD of time. The balance sheet is a snapshot at one POINT in time."
+        ]
+      };
+  } },
+  { title: "Quick check: the big picture 🌍", fixed: true, gen() {
+      return { text: "", fields: [
+        Q("Which is an EXTERNAL user of financial statements?",
+          ["The company's managers", "A bank deciding whether to lend money", "The CEO", "The sales team"], 1,
+          "External users are outside the company: investors, creditors like banks, and regulators like the IRS. Internal users are managers and employees."),
+        Q("Which business type gives owners limited liability and can sell stock?",
+          ["Sole proprietorship", "Partnership", "Corporation", "All of them"], 2,
+          "A corporation is a separate legal entity, so owners can only lose what they invested. Sole proprietors and partners are personally liable."),
+        Q("In what order are the financial statements prepared?",
+          ["Balance sheet → income statement → statement of retained earnings", "Income statement → statement of retained earnings → balance sheet",
+           "Statement of retained earnings → balance sheet → income statement", "Any order"], 1,
+          "Net income feeds retained earnings, and ending retained earnings feeds the balance sheet."),
+        Q("Financial statements in the U.S. are prepared using…",
+          ["IRS tax rules", "GAAP (generally accepted accounting principles)", "Whatever the company prefers", "The cash basis"], 1,
+          "GAAP keeps statements consistent and comparable between companies."),
+        Q("The balance sheet lists assets in what order?",
+          ["Alphabetical", "Largest to smallest", "Order of liquidity (how quickly they become cash)", "Oldest to newest"], 2,
+          "Cash comes first, then the items that turn into cash soonest.")
+      ], steps: [] };
+  } }
+]},
+
+/* ------------------------------ Chapter 2 ------------------------------ */
+{ id: "ch2", name: "Ch 2 · Transactions", blurb: "Journal entries, T-accounts, normal balances, and the current ratio.",
+  problems: [
+  { title: "Record the transactions ✍️", gen() {
+      const stock = ri(10, 50) * 1000, equip = ri(4, 20) * 1000, loan = ri(5, 30) * 1000, payAP = Math.round(equip * ri(30, 70) / 100 / 100) * 100;
+      const accts = ["Service Revenue", "Retained Earnings", "Supplies", "Notes Receivable", "Accounts Receivable"];
+      return {
+        text: `<p>Ruby Rose Events just started.</p><ol>
+          <li>Issues common stock to its owners for ${$(stock)} cash.</li>
+          <li>Buys ${$(equip)} of equipment on account.</li>
+          <li>Borrows ${$(loan)} from the bank, signing a note payable.</li>
+          <li>Pays ${$(payAP)} of the amount owed for the equipment.</li></ol>`,
+        fields: [
+          J("1. Issue stock", [["Cash", stock, 0], ["Common Stock", 0, stock]], accts.concat(["Equipment", "Accounts Payable", "Notes Payable"])),
+          J("2. Buy equipment on account", [["Equipment", equip, 0], ["Accounts Payable", 0, equip]], accts.concat(["Cash", "Common Stock", "Notes Payable"])),
+          J("3. Borrow from the bank", [["Cash", loan, 0], ["Notes Payable", 0, loan]], accts.concat(["Equipment", "Accounts Payable", "Common Stock"])),
+          J("4. Pay part of what's owed", [["Accounts Payable", payAP, 0], ["Cash", 0, payAP]], accts.concat(["Equipment", "Notes Payable", "Common Stock"])),
+          N("Cash balance after all four", stock + loan - payAP)
+        ],
+        steps: [
+          `1. Cash (asset ↑, debit) and Common Stock (equity ↑, credit) for ${$(stock)}.`,
+          `2. Equipment (asset ↑, debit) and Accounts Payable (liability ↑, credit) for ${$(equip)}. No cash yet! Record it at what it cost (cost principle).`,
+          `3. Cash (asset ↑, debit) and Notes Payable (liability ↑, credit) for ${$(loan)}.`,
+          `4. Accounts Payable (liability ↓, debit) and Cash (asset ↓, credit) for ${$(payAP)}.`,
+          `Cash = ${$(stock)} + ${$(loan)} − ${$(payAP)} = <strong>${$(stock + loan - payAP)}</strong>. Every entry kept Assets = Liabilities + Equity in balance.`
+        ]
+      };
+  } },
+  { title: "T-accounts & ending balances 📒", gen() {
+      const cBeg = ri(15, 30) * 1000, cDr = [ri(2, 15) * 500, ri(2, 15) * 500], cCr = [ri(1, 10) * 500, ri(1, 8) * 500, ri(1, 6) * 500];
+      const apBeg = ri(3, 15) * 1000, apCr = [ri(2, 10) * 500, ri(1, 6) * 500], apDr = [ri(1, Math.floor((apBeg + apCr[0]) / 1000)) * 500];
+      const cash = cBeg + cDr[0] + cDr[1] - cCr.reduce((s, x) => s + x, 0);
+      const ap = apBeg + apCr[0] + apCr[1] - apDr[0];
+      return {
+        text: `<p>Post these to the ledger and find each ending balance.</p>
+          <p><strong>Cash</strong>: beginning balance ${$(cBeg)}. Debits: ${cDr.map($).join(", ")}. Credits: ${cCr.map($).join(", ")}.</p>
+          <p><strong>Accounts Payable</strong>: beginning balance ${$(apBeg)}. Credits: ${apCr.map($).join(", ")}. Debit: ${$(apDr[0])}.</p>`,
+        fields: [
+          S("Cash's normal balance is a…", ["Debit", "Credit"], "Debit"),
+          N("Ending balance of Cash", cash),
+          S("Accounts Payable's normal balance is a…", ["Debit", "Credit"], "Credit"),
+          N("Ending balance of Accounts Payable", ap),
+          Q("The collection of all of a company's accounts (all the T-accounts together) is called the…",
+            ["Journal", "General ledger", "Trial balance", "Balance sheet"], 1, "Entries are recorded in the journal, then posted (summarized) to the accounts in the general ledger.")
+        ],
+        steps: [
+          "Cash is an asset, so its normal (increase) side is the DEBIT. The beginning balance sits on the debit side.",
+          `Cash = ${$(cBeg)} + ${cDr.map($).join(" + ")} − ${cCr.map($).join(" − ")} = <strong>${$(cash)}</strong>`,
+          "Accounts Payable is a liability, so its normal side is the CREDIT. The beginning balance sits on the credit side.",
+          `Accounts Payable = ${$(apBeg)} + ${apCr.map($).join(" + ")} − ${$(apDr[0])} = <strong>${$(ap)}</strong>`
+        ]
+      };
+  } },
+  { title: "Account types & normal balances 🧭", gen() {
+      const pool = [["Cash", "Asset · debit"], ["Accounts Receivable", "Asset · debit"], ["Supplies", "Asset · debit"], ["Prepaid Rent", "Asset · debit"],
+        ["Equipment", "Asset · debit"], ["Accounts Payable", "Liability · credit"], ["Notes Payable", "Liability · credit"], ["Unearned Revenue", "Liability · credit"],
+        ["Salaries Payable", "Liability · credit"], ["Common Stock", "Equity · credit"], ["Retained Earnings", "Equity · credit"],
+        ["Service Revenue", "Revenue · credit"], ["Rent Expense", "Expense · debit"], ["Salaries Expense", "Expense · debit"], ["Dividends", "Dividends · debit"]];
+      const opts = ["Asset · debit", "Liability · credit", "Equity · credit", "Revenue · credit", "Expense · debit", "Dividends · debit"];
+      const chosen = shuffle(pool).slice(0, 8);
+      return { text: "<p>What type of account is each one, and which side increases it?</p>",
+        fields: chosen.map(c => S(c[0], opts, c[1])),
+        steps: ["DEALER: <strong>D</strong>ividends, <strong>E</strong>xpenses and <strong>A</strong>ssets increase with a debit. <strong>L</strong>iabilities, <strong>E</strong>quity and <strong>R</strong>evenue increase with a credit.",
+          ...chosen.map(c => `${c[0]} → <strong>${c[1]}</strong>`)] };
+  } },
+  { title: "Classified balance sheet & current ratio ⚖️", gen() {
+      const items = [["Cash", ri(10, 40) * 1000, "CA"], ["Accounts Receivable", ri(5, 25) * 1000, "CA"], ["Supplies", ri(1, 5) * 1000, "CA"],
+        ["Prepaid Insurance", ri(1, 6) * 1000, "CA"], ["Equipment", ri(20, 80) * 1000, "N"], ["Accounts Payable", ri(5, 20) * 1000, "CL"],
+        ["Salaries Payable", ri(1, 8) * 1000, "CL"], ["Notes Payable (due in 3 years)", ri(10, 50) * 1000, "N"]];
+      const ca = items.filter(i => i[2] === "CA").reduce((s, i) => s + i[1], 0), cl = items.filter(i => i[2] === "CL").reduce((s, i) => s + i[1], 0);
+      const cr = ca / cl;
+      return {
+        text: `<p>Mint & Muse Bakery's year-end balances:</p><table>${shuffle(items).map(i => `<tr><td>${i[0]}</td><td class="num">${$(i[1])}</td></tr>`).join("")}</table>`,
+        fields: [N("Total current assets", ca), N("Total current liabilities", cl), N("Current ratio (2 decimals)", round(cr, 2), { tol: 0.01 })],
+        steps: [
+          "Current assets will be used up or turned into cash within a year: Cash, Accounts Receivable, Supplies, Prepaid Insurance. Equipment is long-term.",
+          `Current assets = <strong>${$(ca)}</strong>`,
+          "Current liabilities are due within a year: Accounts Payable and Salaries Payable. The note due in 3 years is long-term.",
+          `Current liabilities = <strong>${$(cl)}</strong>`,
+          `Current ratio = ${$(ca)} ÷ ${$(cl)} = <strong>${round(cr, 2)}</strong>: the company has $${round(cr, 2)} of current assets for each $1 it owes soon. Above 1 means it can likely pay its short-term bills.`
+        ]
+      };
+  } },
+  { title: "Quick check: recording transactions 🔁", fixed: true, gen() {
+      return { text: "", fields: [
+        Q("Which is a transaction that must be recorded?",
+          ["Hiring a new employee who starts next month", "Signing a contract to do work later", "Buying supplies on account", "Getting a phone call from a customer"], 2,
+          "A transaction is an exchange of assets or services that has a measurable financial effect on the company, right now. Promises and hiring aren't recorded until something is exchanged."),
+        Q("The cost principle says assets are recorded at…",
+          ["Their current market value", "What was paid for them when acquired", "What they'll be worth in the future", "Their appraised value"], 1,
+          "Record assets at the amount paid. Don't change it later just because the market value changes."),
+        Q("What is the purpose of a trial balance?",
+          ["To prove that total debits equal total credits", "To calculate taxes", "To show net income", "To replace the balance sheet"], 0,
+          "It lists every account's balance, in order: assets, liabilities, equity, revenues, expenses. It checks that debits = credits. It won't catch every error, though."),
+        Q("A company receives cash for services it already did. Which accounts change?",
+          ["Cash ↑ and Service Revenue ↑", "Cash ↑ and Accounts Payable ↑", "Cash ↓ and Expenses ↑", "Nothing changes"], 0,
+          "Dr Cash / Cr Service Revenue. Assets go up and equity goes up through revenue.")
+      ], steps: [] };
+  } }
+]},
+
+/* ------------------------------ Chapter 3 ------------------------------ */
+{ id: "ch3", name: "Ch 3 · Accrual accounting", blurb: "Revenue and expense recognition, accrual vs cash basis, and net profit margin.",
+  problems: [
+  { title: "Accrual vs cash basis in June 🗓️", gen() {
+      const a = ri(8, 20) * 500, b = ri(2, 8) * 500, c = ri(2, 8) * 500, d = ri(2, 6) * 500;
+      const rent = ri(10, 25) * 100, julyRent = rent, util = ri(2, 6) * 100, wages = ri(10, 30) * 100;
+      const accRev = a + d, accExp = rent + util + wages;
+      const cashIn = d + b + c, cashOut = rent + julyRent + wages;
+      return {
+        text: `<p>Coral Clean Co. has these events in <strong>June</strong>:</p><ol>
+          <li>Cleaned offices in June for ${$(a)}. The customer will pay in July.</li>
+          <li>Received ${$(b)} cash in June for cleaning it will do in August.</li>
+          <li>Received ${$(c)} cash in June for cleaning it did back in May.</li>
+          <li>Cleaned a house in June and was paid ${$(d)} cash the same day.</li>
+          <li>Paid June's rent of ${$(rent)} in June, and also paid July's rent of ${$(julyRent)} in June.</li>
+          <li>Received June's ${$(util)} utility bill, to be paid in July.</li>
+          <li>Paid employees ${$(wages)} in June for work done in June.</li></ol>`,
+        fields: [N("June revenue (accrual basis)", accRev), N("June expenses (accrual basis)", accExp),
+          N("June net income (accrual basis)", accRev - accExp), N("June net income on the CASH basis", cashIn - cashOut)],
+        steps: [
+          `Revenue recognition: record revenue when the work is DONE, not when cash arrives. June's work: ${$(a)} (#1) + ${$(d)} (#4) = <strong>${$(accRev)}</strong>. #2 is unearned (August), and #3 was May's revenue.`,
+          `Expense recognition (matching): record expenses in the period they help earn revenue. June rent ${$(rent)} + June utilities ${$(util)} + June wages ${$(wages)} = <strong>${$(accExp)}</strong>. July's rent is a prepaid asset.`,
+          `Accrual net income = ${$(accRev)} − ${$(accExp)} = <strong>${$(accRev - accExp)}</strong>`,
+          `Cash basis just counts cash: in ${$(cashIn)} (#2, #3, #4) − out ${$(cashOut)} (both rents + wages) = <strong>${$(cashIn - cashOut)}</strong>. That's why GAAP requires the accrual basis: it shows what was actually earned in June.`
+        ]
+      };
+  } },
+  { title: "Revenue & expense journal entries 🧾", gen() {
+      const svc = ri(10, 50) * 100, adv = ri(5, 30) * 100, pre = ri(6, 24) * 100, utl = ri(2, 9) * 100, sal = ri(10, 40) * 100;
+      const extra = ["Retained Earnings", "Notes Payable", "Rent Expense", "Supplies"];
+      return {
+        text: `<p>Peony Photography, during July:</p><ol>
+          <li>Shoots a wedding for ${$(svc)} on account.</li>
+          <li>Receives ${$(adv)} cash from a client for a photo shoot in September.</li>
+          <li>Pays ${$(pre)} cash for six months of studio rent in advance.</li>
+          <li>Receives a ${$(utl)} utility bill for July, to be paid next month.</li>
+          <li>Pays ${$(sal)} in salaries for July.</li></ol>`,
+        fields: [
+          J("1. Services on account", [["Accounts Receivable", svc, 0], ["Service Revenue", 0, svc]], extra.concat(["Cash", "Unearned Revenue"])),
+          J("2. Cash received in advance", [["Cash", adv, 0], [["Unearned Revenue", "Deferred Revenue"], 0, adv]], extra.concat(["Service Revenue", "Accounts Receivable"])),
+          J("3. Rent paid in advance", [["Prepaid Rent", pre, 0], ["Cash", 0, pre]], extra.concat(["Accounts Payable"])),
+          J("4. Utility bill received", [["Utilities Expense", utl, 0], ["Accounts Payable", 0, utl]], extra.concat(["Cash", "Prepaid Rent"])),
+          J("5. Salaries paid", [["Salaries Expense", sal, 0], ["Cash", 0, sal]], extra.concat(["Salaries Payable", "Accounts Payable"]))
+        ],
+        steps: [
+          `1. Earned now, cash later: Dr Accounts Receivable / Cr Service Revenue ${$(svc)}.`,
+          `2. Cash now, work later: Dr Cash / Cr Unearned Revenue ${$(adv)}. That's a LIABILITY until the work is done.`,
+          `3. Paying ahead buys an ASSET: Dr Prepaid Rent / Cr Cash ${$(pre)}. It becomes an expense month by month.`,
+          `4. Used in July, so it's July's expense even though it's unpaid: Dr Utilities Expense / Cr Accounts Payable ${$(utl)}.`,
+          `5. Dr Salaries Expense / Cr Cash ${$(sal)}.`
+        ]
+      };
+  } },
+  { title: "Net profit margin 💗", gen() {
+      const sales = ri(200, 900) * 1000, ni = Math.round(sales * ri(3, 22) / 100 / 1000) * 1000, npm = ni / sales * 100;
+      return { text: `<p>Daisy Designs had net sales (revenue) of ${$(sales)} and net income of ${$(ni)}.</p>`,
+        fields: [N("Net profit margin (%, 1 decimal)", round(npm, 1), { tol: 0.1 })],
+        steps: [`Net profit margin = Net income ÷ Net sales × 100 = ${$(ni)} ÷ ${$(sales)} × 100 = <strong>${round(npm, 1)}%</strong>.
+          For every $1 of sales, about ${Math.round(npm)}¢ is profit. Higher is better.`] };
+  } },
+  { title: "Quick check: accrual accounting ⏰", fixed: true, gen() {
+      return { text: "", fields: [
+        Q("The time period assumption means…",
+          ["A business lasts forever", "A company's life can be split into periods (months, quarters, years) for reporting", "Revenue is recorded when cash is received", "Statements are prepared only when the business closes"], 1,
+          "Splitting the company's life into periods lets it report results regularly."),
+        Q("Under the revenue recognition principle, revenue is recorded when…",
+          ["Cash is received", "The company has done the work (delivered the goods or services)", "The customer signs a contract", "The year ends"], 1,
+          "Record revenue when it's earned, whether or not cash has been received yet."),
+        Q("The expense recognition (matching) principle says expenses are recorded…",
+          ["When they're paid", "In the same period as the revenues they helped earn", "At the end of the year only", "When the bill arrives in the mail"], 1,
+          "Match expenses to the revenues they helped earn, in the same period."),
+        Q("Which statement about the CASH basis is true?",
+          ["It's required by GAAP", "It records revenue when cash comes in and expenses when cash goes out", "It uses prepaid and unearned accounts", "It matches expenses with revenues"], 1,
+          "Cash basis is simple, but it can misstate performance, so GAAP requires the accrual basis.")
+      ], steps: [] };
+  } }
+]},
+
+/* ------------------------------ Chapter 4 ------------------------------ */
+{ id: "ch4", name: "Ch 4 · Adjusting & closing", blurb: "Deferral and accrual adjustments, book value, and closing entries.",
+  problems: [
+  { title: "Adjusting entries at month-end 🔧", gen() {
+      const supBeg = ri(4, 12) * 100, supBuy = ri(4, 12) * 100, supLeft = ri(2, 6) * 100, supUsed = supBeg + supBuy - supLeft;
+      const pol = ri(6, 24) * 600, polMonths = 12, prepMonth = pol / polMonths;
+      const dep = ri(2, 15) * 100;
+      const unearned = ri(6, 30) * 100, earned = Math.round(unearned * ri(25, 75) / 100 / 100) * 100;
+      const owedWages = ri(5, 25) * 100;
+      const other = ["Cash", "Accounts Payable", "Service Revenue", "Retained Earnings"];
+      return {
+        text: `<p>On December 31, Lilac Spa adjusts its books for December:</p><ol>
+          <li><strong>Supplies:</strong> started with ${$(supBeg)}, bought ${$(supBuy)}, and a count shows ${$(supLeft)} left.</li>
+          <li><strong>Insurance:</strong> on December 1 it paid ${$(pol)} for a 12-month policy (recorded as Prepaid Insurance).</li>
+          <li><strong>Depreciation:</strong> equipment depreciation for December is ${$(dep)}.</li>
+          <li><strong>Unearned revenue:</strong> of ${$(unearned)} received in advance for spa packages, ${$(earned)} was earned in December.</li>
+          <li><strong>Wages:</strong> employees earned ${$(owedWages)} in the last days of December that won't be paid until January.</li></ol>`,
+        fields: [
+          J("1. Supplies used", [["Supplies Expense", supUsed, 0], ["Supplies", 0, supUsed]], other),
+          J("2. Insurance expired", [["Insurance Expense", prepMonth, 0], ["Prepaid Insurance", 0, prepMonth]], other),
+          J("3. Depreciation", [["Depreciation Expense", dep, 0], ["Accumulated Depreciation", 0, dep]], other.concat(["Equipment"])),
+          J("4. Unearned revenue earned", [[["Unearned Revenue", "Deferred Revenue"], earned, 0], ["Service Revenue", 0, earned]], other.slice(0, 2).concat(["Accounts Receivable"])),
+          J("5. Wages owed", [["Wages Expense", owedWages, 0], ["Wages Payable", 0, owedWages]], other)
+        ],
+        steps: [
+          `1. Deferral. Used = ${$(supBeg)} + ${$(supBuy)} − ${$(supLeft)} = <strong>${$(supUsed)}</strong>. Dr Supplies Expense / Cr Supplies.`,
+          `2. Deferral. One month expired: ${$(pol)} ÷ 12 = <strong>${$(prepMonth)}</strong>. Dr Insurance Expense / Cr Prepaid Insurance.`,
+          `3. Dr Depreciation Expense / Cr Accumulated Depreciation ${$(dep)}. Accumulated depreciation is a contra-asset, so equipment's book value = cost − accumulated depreciation.`,
+          `4. Deferral. Earned part of the liability: Dr Unearned Revenue / Cr Service Revenue <strong>${$(earned)}</strong>.`,
+          `5. Accrual. Used but not paid yet: Dr Wages Expense / Cr Wages Payable <strong>${$(owedWages)}</strong>.`,
+          "Two types: DEFERRALS (cash first, then the expense or revenue: #1–4) and ACCRUALS (expense or revenue first, then cash: #5). Adjusting entries happen at the end of the period, before the statements are prepared."
+        ]
+      };
+  } },
+  { title: "What if you forget to adjust? 🙈", gen() {
+      const cases = [
+        ["Prepaid insurance that expired", "Overstated", "Understated", "Overstated", "Assets stay too high (the prepaid asset should go down), expenses are too low, so net income is too high."],
+        ["Supplies that were used", "Overstated", "Understated", "Overstated", "Supplies (an asset) are too high and supplies expense is too low, so net income is too high."],
+        ["Depreciation for the period", "Overstated", "Understated", "Overstated", "Accumulated depreciation is too low, so assets (book value) are too high and expenses are too low."],
+        ["Wages earned but not yet paid", "No effect", "Understated", "Overstated", "Wages payable (a liability) is missing, so assets are unaffected. Expenses are too low and net income too high."]
+      ];
+      const c = pick(cases), opts = ["Overstated", "Understated", "No effect"];
+      return { text: `<p>A company forgets the adjusting entry for: <strong>${c[0]}</strong>. Before the adjustment, how are these affected?</p>`,
+        fields: [S("Assets", opts, c[1]), S("Expenses", opts, c[2]), S("Net income", opts, c[3])],
+        steps: [c[4], "Overstated = too high. Understated = too low. That's why adjusting entries are needed before the statements are prepared."] };
+  } },
+  { title: "Closing entries 🚪", gen() {
+      const rev = ri(40, 120) * 1000;
+      const exps = [["Salaries Expense", Math.round(rev * ri(20, 35) / 100 / 100) * 100], ["Rent Expense", Math.round(rev * ri(8, 15) / 100 / 100) * 100],
+        ["Supplies Expense", Math.round(rev * ri(3, 10) / 100 / 100) * 100]];
+      const totExp = exps.reduce((s, e) => s + e[1], 0), ni = rev - totExp, div = Math.round(ni * ri(10, 40) / 100 / 100) * 100;
+      const begRE = ri(10, 60) * 1000;
+      return {
+        text: `<p>At year-end, Tulip Tutoring's adjusted trial balance shows: Service Revenue ${$(rev)}, ${exps.map(e => `${e[0]} ${$(e[1])}`).join(", ")},
+          Dividends ${$(div)}, and Retained Earnings ${$(begRE)} (its beginning balance).</p>`,
+        fields: [
+          J("Close revenues and expenses to Retained Earnings", [["Service Revenue", rev, 0], ...exps.map(e => [e[0], 0, e[1]]), ["Retained Earnings", 0, ni]], ["Cash", "Dividends"]),
+          J("Close dividends to Retained Earnings", [["Retained Earnings", div, 0], ["Dividends", 0, div]], ["Cash", "Service Revenue", "Dividends Payable"]),
+          N("Retained Earnings after closing", begRE + ni - div),
+          Q("Which accounts appear on the post-closing trial balance?", ["Only temporary accounts", "Only permanent accounts (assets, liabilities, equity)", "Only revenues and expenses", "All accounts"], 1,
+            "After closing, revenues, expenses and dividends are zero, so only permanent balance sheet accounts are left. It proves debits still equal credits as the new year starts.")
+        ],
+        steps: [
+          "TEMPORARY accounts (revenues, expenses, dividends) are reset to zero each year. PERMANENT accounts (assets, liabilities, equity) carry forward.",
+          `Debit each revenue to zero it (${$(rev)}), credit each expense to zero it (${$(totExp)} total), and the difference, net income of ${$(ni)}, is credited to Retained Earnings.`,
+          `Close dividends: Dr Retained Earnings / Cr Dividends ${$(div)}.`,
+          `Retained Earnings = ${$(begRE)} + ${$(ni)} − ${$(div)} = <strong>${$(begRE + ni - div)}</strong>, which matches the statement of retained earnings.`,
+          "(Some classes close revenues and expenses in separate entries, or through an Income Summary account. The final Retained Earnings is the same.)"
+        ]
+      };
+  } }
+]},
 
 /* ------------------------------ Chapter 5 ------------------------------ */
 { id: "ch5", name: "Ch 5 · Fraud & cash", blurb: "Fraud, internal control, and bank reconciliations.",

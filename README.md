@@ -13,7 +13,7 @@ A learning tool for the basics of financial accounting (Assets = Liabilities + E
 - `statements.html`: **Statements.** Fill out an income statement, statement of retained earnings and balance sheet for three practice businesses
 - `story.html`: **Story.** Maya & Zoe start a bracelet business and learn to keep their books
 - `practice.html`: **Practice.** A quiz, a debit/credit sorter, and a "find the broken entry" game
-- `levelup.html` + `levelup.js`: **Level Up.** Exam-style problems for ACCT 260 chapters 5 to 12 with random numbers, journal-entry practice and step-by-step solutions
+- `levelup.html` + `levelup.js`: **Level Up.** Exam-style problems for ACCT 260 chapters 1 to 12 with random numbers, journal-entry practice and step-by-step solutions
 - `style.css`: one stylesheet shared by every page
 
 Plain HTML, CSS and JavaScript with no build step.
